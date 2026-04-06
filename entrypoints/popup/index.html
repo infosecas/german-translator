@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Translator</title>
+  <style>
+    body { 
+      width: 380px; 
+      padding: 25px; 
+      font-family: 'Segoe UI', Arial, sans-serif; 
+      margin: 0; 
+      background: #f8fafc; 
+    }
+    h2 { 
+      margin: 0 0 20px 0; 
+      text-align: center; 
+      color: #1e2937; 
+    }
+    label { 
+      display: block; 
+      margin: 16px 0 6px; 
+      font-weight: 600; 
+      color: #334155; 
+    }
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #059669; }
+    #message { 
+      margin-top: 18px; 
+      text-align: center; 
+      font-weight: bold; 
+      min-height: 24px; 
+    }
+  </style>
+</head>
+<body>
+  <h2>🇩🇪 Word Translator</h2>
+
+  <label>DeepL API Key (Free)</label>
+  <input type="password" id="apiKey" placeholder="Paste your DeepL API key here">
+
+  <label>Translate German to:</label>
+  <select id="targetLang">
+    <option value="ru">Russian</option>
+    <option value="uk">Ukrainian</option>
+  </select>
+
+  <button id="saveBtn">Save Settings</button>
+
+  <p id="message"></p>
+
+  <p style="font-size:13px; margin-top:25px; text-align:center; color:#555;">
+    Get free API key: 
+    <a href="https://www.deepl.com/pro#developer" target="_blank" style="color:#10b981;">deepl.com/pro#developer</a>
+  </p>
+
+  <script>
+    async function init() {
+      const apiKeyInput = document.getElementById('apiKey');
+      const langSelect = document.getElementById('targetLang');
+      const saveBtn = document.getElementById('saveBtn');
+      const message = document.getElementById('message');
+
+      // Load saved settings
+      const data = await chrome.storage.sync.get(['deeplApiKey', 'targetLang']);
+      if (apiKeyInput) apiKeyInput.value = data.deeplApiKey || '';
+      if (langSelect) langSelect.value = data.targetLang || 'ru';
+
+      saveBtn.addEventListener('click', async () => {
+        const key = apiKeyInput.value.trim();
+
+        if (!key) {
+          message.textContent = '❌ Please enter your DeepL API key';
+          message.style.color = 'red';
+          return;
+        }
+
+        await chrome.storage.sync.set({
+          deeplApiKey: key,
+          targetLang: langSelect.value
+        });
+
+        message.textContent = '✅ Settings saved! Reload the page to apply changes.';
+        message.style.color = 'green';
+      });
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
