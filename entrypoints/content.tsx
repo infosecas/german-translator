@@ -1,3 +1,4 @@
+import { browser } from 'wxt/browser';
 import { defineContentScript, createShadowRootUi, storage } from '#imports';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -132,38 +133,24 @@ function Tooltip() {
   );
 }
 
-// Helper functions
-async function getTargetLang(): Promise<string> {
-  const items = await storage.getItems(['sync:targetLang']);
-  return (items[0]?.value as string) || 'ru';
-}
 
 async function translateWord(text: string, from: string, to: string): Promise<string> {
-  const items = await storage.getItems(['sync:deeplApiKey']);
-  const apiKey = items[0]?.value as string | undefined;
-
-  if (!apiKey) return 'Please set your DeepL API key in extension settings';
-
   try {
-    const res = await fetch('https://api-free.deepl.com/v2/translate', {
-      method: 'POST',
-      headers: {
-        'Authorization': `DeepL-Auth-Key ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        text: [text],
-        source_lang: from === 'auto' ? undefined : from.toUpperCase(),
-        target_lang: to.toUpperCase(),
-      }),
+    const response = await browser.runtime.sendMessage({
+      type: 'translate',
+      text,
+      from,
+      to,
     });
 
-    if (!res.ok) return `DeepL error (${res.status})`;
+    if (response?.error) {
+      console.error('Translation error:', response.error);
+      return 'Translation error. Check your API key.';
+    }
 
-    const data = await res.json();
-    return data.translations[0].text;
+    return response?.result || 'No translation received';
   } catch (err) {
     console.error('Translation error:', err);
-    return 'Translation error. Check your API key.';
+    return 'Translation error. Check your API key or reload extension.';
   }
 }

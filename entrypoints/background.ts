@@ -7,12 +7,12 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message: any, sender: any, sendResponse: any) => {
     if (message.type === 'translate') {
       translateWithDeepL(message.text, message.from, message.to)
-        .then(sendResponse)
+        .then((result) => sendResponse({ result }))
         .catch((err) => {
           console.error('Background error:', err);
           sendResponse({ error: err.message || 'Translation error' });
         });
-      return true;
+      return true; // важно для async ответа
     }
   });
 });
@@ -39,7 +39,8 @@ async function translateWithDeepL(text: string, from: string, to: string) {
   });
 
   if (!res.ok) {
-    throw new Error(`DeepL error ${res.status}`);
+    const errorText = await res.text();
+    throw new Error(`DeepL error ${res.status}: ${errorText}`);
   }
 
   const data = await res.json();
