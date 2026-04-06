@@ -73,38 +73,6 @@
     <a href="https://www.deepl.com/pro#developer" target="_blank" style="color:#10b981;">deepl.com/pro#developer</a>
   </p>
 
-  <script>
-    async function init() {
-      const apiKeyInput = document.getElementById('apiKey');
-      const langSelect = document.getElementById('targetLang');
-      const saveBtn = document.getElementById('saveBtn');
-      const message = document.getElementById('message');
-
-      // Load saved settings
-      const data = await chrome.storage.sync.get(['deeplApiKey', 'targetLang']);
-      if (apiKeyInput) apiKeyInput.value = data.deeplApiKey || '';
-      if (langSelect) langSelect.value = data.targetLang || 'ru';
-
-      saveBtn.addEventListener('click', async () => {
-        const key = apiKeyInput.value.trim();
-
-        if (!key) {
-          message.textContent = '❌ Please enter your DeepL API key';
-          message.style.color = 'red';
-          return;
-        }
-
-        await chrome.storage.sync.set({
-          deeplApiKey: key,
-          targetLang: langSelect.value
-        });
-
-        message.textContent = '✅ Settings saved! Reload the page to apply changes.';
-        message.style.color = 'green';
-      });
-    }
-
-    window.onload = init;
-  </script>
+<script type="module" src="./main.ts"></script>
 </body>
 </html>
