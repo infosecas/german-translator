@@ -7,7 +7,7 @@ export default defineConfig({
       "https://api-free.deepl.com/*"
     ],
     action: {
-      default_popup: 'popup.html',
+      default_popup: 'index.html',
     },
   },
 });

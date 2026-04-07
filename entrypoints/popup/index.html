@@ -31,6 +31,13 @@
       font-size: 15px;
       box-sizing: border-box;
     }
+    /* Новый стиль для чекбокса */
+    input[type="checkbox"] {
+      width: auto;
+      accent-color: #10b981;
+      transform: scale(1.25);
+      margin-right: 8px;
+    }
     button {
       width: 100%;
       padding: 13px;
@@ -63,6 +70,11 @@
     <option value="ru">Russian</option>
     <option value="uk">Ukrainian</option>
   </select>
+
+  <label style="display: flex; align-items: center; gap: 10px; margin: 20px 0 6px; font-weight: 600; color: #334155; cursor: pointer;">
+    <input type="checkbox" id="enabled">
+    Extension Enabled
+  </label>
 
   <button id="saveBtn">Save Settings</button>
 

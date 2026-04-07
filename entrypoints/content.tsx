@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { defineContentScript, createShadowRootUi, storage } from '#imports';
+import { defineContentScript, createShadowRootUi } from '#imports';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 
@@ -25,9 +25,23 @@ export default defineContentScript({
 
     ui.mount();
 
+    let isEnabled = true;
+
+    browser.storage.sync.get('enabled').then((data: any) => {
+      isEnabled = data.enabled ?? true;
+    });
+
+    browser.storage.onChanged.addListener((changes, area) => {
+      if (area === 'sync' && 'enabled' in changes) {
+        isEnabled = (changes.enabled?.newValue as boolean | undefined) ?? true;
+      }
+    });
+
     let lastSelection = '';
 
     document.addEventListener('mouseup', async () => {
+      if (!isEnabled) return;   // ← если выключено — ничего не делаем
+
       const selection = window.getSelection();
       if (!selection || selection.isCollapsed) return;
 
@@ -39,7 +53,6 @@ export default defineContentScript({
       const range = selection.getRangeAt(0);
       const rect = range.getBoundingClientRect();
 
-      // Determine translation direction
       const isCyrillic = /[\u0400-\u04FF]/.test(text);
       const hasGermanChars = /[äöüßÄÖÜ]/.test(text);
 
@@ -76,7 +89,7 @@ export default defineContentScript({
   },
 });
 
-// Tooltip Component
+// Tooltip Component (без изменений)
 function Tooltip() {
   const [visible, setVisible] = React.useState(false);
   const [data, setData] = React.useState({ original: '', translation: '', position: { top: 0, left: 0 } });
@@ -133,6 +146,10 @@ function Tooltip() {
   );
 }
 
+async function getTargetLang(): Promise<string> {
+  const data = await browser.storage.sync.get('targetLang');
+  return (data as any).targetLang ?? 'ru';
+}
 
 async function translateWord(text: string, from: string, to: string): Promise<string> {
   try {
