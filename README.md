@@ -1,3 +1,3 @@
 # WXT + React
 
-Translate from DE ->UA\RU 
+German to russian/ukrainian live translation with DeepL API 
